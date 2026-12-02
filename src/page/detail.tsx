@@ -102,9 +102,7 @@ const Detail = () => {
       <PageFrame>
         <BackToBlog />
         <section className="mt-12 max-w-prose" aria-live="polite">
-          <h1 className="text-3xl font-semibold text-[var(--mantine-color-text)]">
-            Article not found
-          </h1>
+          <h1 className="text-3xl font-semibold">Article not found</h1>
           <p className="mt-4 text-base text-[var(--mantine-color-dimmed)]">
             This article may have been removed or the link may be incorrect.
           </p>
@@ -118,7 +116,7 @@ const Detail = () => {
       <PageFrame>
         <BackToBlog />
         <section className="mt-12 max-w-prose" aria-live="polite">
-          <h1 className="text-3xl font-semibold text-[var(--mantine-color-text)]">
+          <h1 className="text-3xl font-semibold">
             Article could not be loaded
           </h1>
           <p className="mt-4 text-base text-[var(--mantine-color-dimmed)]">
@@ -127,7 +125,7 @@ const Detail = () => {
           <button
             type="button"
             onClick={() => setRetryCount((count) => count + 1)}
-            className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-md bg-[var(--mantine-color-text)] px-4 text-sm font-bold text-[var(--mantine-color-body)] transition-colors duration-300 hover:bg-[var(--mantine-color-dark-7)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--mantine-color-grape-7)]"
+            className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-md px-4 text-sm font-bold transition-colors duration-300 hover:bg-[var(--mantine-color-dark-7)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--mantine-color-grape-7)]"
           >
             <ArrowClockwise size={18} aria-hidden="true" />
             <span>Try again</span>
@@ -141,26 +139,24 @@ const Detail = () => {
     <main className="py-5 space-y-10">
       <header className="space-y-3">
         <BackToBlog />
-        <h1 className="text-balance break-words text-4xl font-semibold leading-tight text-[var(--mantine-color-text)] sm:text-5xl">
+        <h1 className="text-balance break-words text-4xl font-semibold leading-tight sm:text-5xl">
           {article.title}
         </h1>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-[var(--mantine-color-gray-6)]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
           <span className="space-x-1">
-            <span>By</span>
-            <span className="font-bold text-[var(--mantine-color-text)]">
-              {article.author}
-            </span>
+            <span className="text-[--mantine-color-dimmed]">By</span>
+            <span className="font-bold">{article.author}</span>
           </span>
           <span aria-hidden="true">|</span>
           <span className="space-x-1">
-            <span>创建于</span>
+            <span className="text-[--mantine-color-dimmed]">创建于</span>
             <time dateTime={dateTrans(article.createdTime)}>
               {dateTrans(article.createdTime)}
             </time>
           </span>
           <span aria-hidden="true">|</span>
           <span className="space-x-1">
-            <span>更新于</span>
+            <span className="text-[--mantine-color-dimmed]">更新于</span>
             <time dateTime={dateTrans(article.lastUpdate)}>
               {dateTrans(article.lastUpdate)}
             </time>

@@ -1,5 +1,6 @@
 import { removeImage, uploadImage } from "@/api/files";
 import { addNote } from "@/api/notes";
+import useUserStore from "@/store/user";
 import { getApiErrorMessage } from "@/utils/service";
 import {
   Button,
@@ -21,6 +22,7 @@ const AddBlog = () => {
   const [img, setImg] = useState<API.file>();
   const [isUploading, setIsUploading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const user = useUserStore((state) => state.user);
 
   const handleDrop = async (files: File[]) => {
     setIsUploading(true);
@@ -61,7 +63,8 @@ const AddBlog = () => {
       const res = await addNote({
         title: title.trim(),
         content: content.trim(),
-        author: "Administrator",
+        author: user?.nickName ?? "",
+        authorId: user?.userId ?? "",
         coverPageID: img?.id ?? null,
       });
       if (res.status === 200) {

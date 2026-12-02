@@ -1,8 +1,15 @@
-import { createTheme } from "@mantine/core";
+import { createTheme, virtualColor } from "@mantine/core";
+// virtualColor 随明暗模式切换
 
 export const theme = createTheme({
-  primaryColor: "blackFade",
+  primaryColor: "fade",
+  primaryShade: { light: 0, dark: 0 },
   colors: {
+    fade: virtualColor({
+      name: "fade",
+      light: "blackFade",
+      dark: "whiteFade",
+    }),
     whiteFade: [
       "rgba(255, 255, 255, 1)", // 100% 白
       "rgba(255, 255, 255, 0.9)",
@@ -29,6 +36,20 @@ export const theme = createTheme({
     ],
   },
   components: {
+    Button: {
+      vars: () => {
+        return {
+          // root: { "--button-color": "var(--mantine-color-text)" },
+        };
+      },
+    },
+    ActionIcon: {
+      vars: () => {
+        return {
+          root: { "--ai-color": "var(--mantine-color-body)" },
+        };
+      },
+    },
     Switch: {
       vars: () => {
         return {
@@ -36,6 +57,15 @@ export const theme = createTheme({
             "--switch-bg": "var(--mantine-color-text)",
             "--switch-thumb-bg": "var(--mantine-color-body)",
             "--switch-text-color": "var(--mantine-color-body)",
+          },
+        };
+      },
+    },
+    Pagination: {
+      vars: () => {
+        return {
+          root: {
+            "--pagination-active-color": "var(--mantine-color-body)",
           },
         };
       },

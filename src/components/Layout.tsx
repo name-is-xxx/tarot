@@ -3,8 +3,6 @@ import {
   Group,
   Burger,
   Button,
-  UnstyledButton,
-  Text,
   useMantineColorScheme,
   Switch,
   ActionIcon,
@@ -16,53 +14,92 @@ import { notifications } from "@mantine/notifications";
 import { useDisclosure } from "@mantine/hooks";
 import { Moon, Sun, User } from "phosphor-react";
 import { FormEvent, useState } from "react";
-import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import {
+  matchPath,
+  Outlet,
+  useLocation,
+  useMatches,
+  useNavigate,
+} from "react-router-dom";
+import { login } from "@/api/user";
+import { getApiErrorMessage } from "@/utils/service";
+import useUserStore from "@/store/user";
+import navConfig from "@/config/nav-config";
 
 const Layout = () => {
   const navigator = useNavigate();
   const location = useLocation();
+  const matches = useMatches();
   const [opened, { toggle, close: closeNavbar }] = useDisclosure();
   const [loginOpened, { open: openLogin, close: closeLogin }] =
     useDisclosure(false);
   const { colorScheme, setColorScheme } = useMantineColorScheme();
-  const [page, setPage] = useState(location.pathname);
-  console.log(location);
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const setUser = useUserStore((state) => state.setUser);
+  const user = useUserStore((state) => state.user);
+
+  const isPermission = matches.every((match) => {
+    const handle = match.handle as { requiredRole?: string } | undefined;
+    return handle?.requiredRole ? handle.requiredRole === user?.roleCode : true;
+  });
 
   const handleOpenLogin = () => {
     closeNavbar();
     openLogin();
   };
 
-  const handleLoginSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleLoginSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    notifications.show({
-      color: "yellow",
-      title: "登录暂不可用",
-      message: "登录接口尚未接入。",
-    });
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const email = String(formData.get("email") ?? "").trim();
+    const password = String(formData.get("password") ?? "");
+
+    setIsLoggingIn(true);
+    try {
+      const res = await login(email, password);
+      localStorage.setItem("customer_token", `Bearer ${res.data.access_token}`);
+      setUser(res.data.user);
+      notifications.show({
+        color: "green",
+        title: "登录成功",
+        message: "已成功登录。",
+      });
+      form.reset();
+      closeLogin();
+    } catch (error) {
+      notifications.show({
+        color: "red",
+        title: "登录失败",
+        message: getApiErrorMessage(error, "登录失败，请检查后重试"),
+      });
+    } finally {
+      setIsLoggingIn(false);
+    }
   };
 
-  const TabList = [
-    { id: 1, title: "Home", href: "/" },
-    { id: 2, title: "Blog", href: "/blog" },
-    { id: 3, title: "Contacts", href: "/contacts" },
-    { id: 4, title: "Support", href: "/support" },
-  ].map((item) => (
-    <UnstyledButton
-      key={item.id}
-      onClick={() => {
-        setPage(item.href);
-        navigator(item.href);
-      }}
-      className={`${
-        page == item.href
-          ? "bg-[var(--mantine-color-text)] text-[var(--mantine-color-body)]"
-          : "bg-transparent text-[var(--mantine-color-text)]"
-      } p-2 rounded-xl`}
-    >
-      {item.title}
-    </UnstyledButton>
-  ));
+  const isActive = (href: string) =>
+    matchPath({ path: href, end: href === "/" }, location.pathname) !== null;
+
+  const TabList = navConfig.map((item) => {
+    if (
+      item.handle?.requiredRole &&
+      item.handle.requiredRole !== user?.roleCode
+    ) {
+      return;
+    }
+    return (
+      <Button
+        key={item.path || "/"}
+        onClick={() => {
+          navigator(item.path || "/");
+        }}
+        className={`${isActive(item.path || "/") ? "text-[var(--mantine-color-body)]" : "bg-transparent text-[var(--mantine-color-text)]"} hover:text-[var(--mantine-color-body)] p-2 rounded-xl`}
+      >
+        {item.handle.title}
+      </Button>
+    );
+  });
 
   return (
     <>
@@ -70,15 +107,19 @@ const Layout = () => {
         <AppShell
           withBorder={false}
           header={{ height: 60 }}
+          footer={{ height: 60 }}
           navbar={{
             width: 300,
             breakpoint: "xs",
             collapsed: { desktop: true, mobile: !opened },
           }}
-          className="px-5 lg:px-28"
+          classNames={{
+            root: "px-5 lg:px-28",
+            header: "px-5 lg:px-28",
+          }}
         >
           <AppShell.Header>
-            <Group h="100%" justify="space-between" className="px-5 lg:px-28">
+            <Group h="100%" justify="space-between">
               <div className="cursor-default" onClick={() => navigator("/")}>
                 Lynn的网站
               </div>
@@ -86,17 +127,11 @@ const Layout = () => {
                 {TabList}
                 <ActionIcon
                   variant="filled"
-                  color={
-                    colorScheme === "light" ? "blackFade.0" : "whiteFade.0"
-                  }
                   radius="lg"
                   aria-label="打开登录弹窗"
                   onClick={handleOpenLogin}
                 >
-                  <User
-                    size={20}
-                    className="text-[var(--mantine-color-body)]"
-                  />
+                  <User size={20} />
                 </ActionIcon>
                 <Switch
                   size="md"
@@ -125,12 +160,11 @@ const Layout = () => {
               {TabList}
               <ActionIcon
                 variant="filled"
-                color={colorScheme === "light" ? "blackFade.0" : "whiteFade.0"}
                 radius="lg"
                 aria-label="打开登录弹窗"
                 onClick={handleOpenLogin}
               >
-                <User size={20} className="text-[var(--mantine-color-body)]" />
+                <User size={20} />
               </ActionIcon>
               <Switch
                 size="md"
@@ -146,34 +180,44 @@ const Layout = () => {
             </div>
           </AppShell.Navbar>
 
-          <AppShell.Main className="flex flex-col">
-            <div className="flex-1">
+          <AppShell.Main>
+            {!isPermission ? (
+              <div className="min-h-full flex flex-col items-center justify-center gap-4">
+                <h1>403</h1>
+                <p>You do not have permission to view this page.</p>
+                <Button onClick={() => navigator("/")}>Go to home</Button>
+              </div>
+            ) : (
               <Outlet />
-            </div>
-            <footer className="py-4 text-center sticky bottom-0">
-              This is footer
-            </footer>
+            )}
           </AppShell.Main>
+          <AppShell.Footer className="py-4 text-center bottom-0">
+            This is footer
+          </AppShell.Footer>
         </AppShell>
-        <Modal opened={loginOpened} onClose={closeLogin} title="登录" centered>
+        <Modal
+          radius="lg"
+          opened={loginOpened}
+          onClose={closeLogin}
+          title="登录"
+          centered
+        >
           <form onSubmit={handleLoginSubmit} className="flex flex-col gap-4">
             <TextInput
-              label="用户名"
-              name="username"
-              autoComplete="username"
+              label="邮箱"
+              name="email"
+              type="email"
+              autoComplete="email"
               required
             />
-            <PasswordInput
-              label="密码"
-              name="password"
-              autoComplete="current-password"
-              required
-            />
+            <PasswordInput label="密码" name="password" required />
             <Group justify="flex-end">
               <Button variant="default" type="button" onClick={closeLogin}>
                 取消
               </Button>
-              <Button type="submit">登录</Button>
+              <Button type="submit" loading={isLoggingIn}>
+                登录
+              </Button>
             </Group>
           </form>
         </Modal>

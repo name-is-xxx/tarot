@@ -1,14 +1,22 @@
 declare namespace API {
-  type tokenChangeResponse = {
-    customer_token: string;
-    supplier_token: string;
+  type user = {
+    userId: string;
+    nickName: string;
+    isActive: boolean;
+    roleId: string;
+    roleCode: string;
+  };
+
+  type tokenResponse = {
+    access_token: string;
+    user: user;
   };
 
   type pagination = {
     page: number;
     pageSize: number;
     total: number;
-    totalPage: number;
+    totalPages: number;
   };
 
   type article = {
@@ -16,6 +24,7 @@ declare namespace API {
     coverPageID?: string | null;
     coverPageUrl?: string | null;
     author: string;
+    authorId: string;
     title: string;
     content: string;
     tags?: string[];
