@@ -50,6 +50,16 @@ export const theme = createTheme({
         };
       },
     },
+    Avatar: {
+      vars: () => {
+        return {
+          root: {
+            "--avatar-bg": "var(--mantine-color-text)",
+            "--avatar-color": "var(--mantine-color-body)",
+          },
+        };
+      }
+    },
     Switch: {
       vars: () => {
         return {

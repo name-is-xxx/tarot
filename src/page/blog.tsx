@@ -46,16 +46,26 @@ const Blog = () => {
       <Text
         ta="center"
         fw={800}
-        className="w-full border-y-2 text-7xl md:text-8xl lg:text-9xl"
+        className="group w-full border-y-2 text-7xl md:text-8xl lg:text-9xl cursor-default"
       >
-        THE BLOG
+        {"THE BLOG".split("").map((char, index) => (
+          <span
+            key={index}
+            className={`inline-block ${
+              char === " " ? "" : `origin-bottom group-hover:animate-typing`
+            }`}
+            style={{ animationDelay: `${index * 100}ms` }}
+          >
+            {char === " " ? "\u00A0" : char}
+          </span>
+        ))}
       </Text>
 
       <div className="flex flex-col gap-8 py-10">
         <Text ta="left" fw={600}>
           New Post
         </Text>
-        <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12 mdOnly:gap-x-4 mdOnly:gap-y-6">
+        <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 md:gap-x-4 lg:gap-x-8 gap-y-12 md:gap-y-6 lg:gap-y-12">
           {list.map((item) => (
             <Card
               key={item.id}

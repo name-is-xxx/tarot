@@ -3,6 +3,7 @@ import {
   Group,
   Burger,
   Button,
+  Avatar,
   useMantineColorScheme,
   Switch,
   ActionIcon,
@@ -46,6 +47,31 @@ const Layout = () => {
   const handleOpenLogin = () => {
     closeNavbar();
     openLogin();
+  };
+
+  const renderAccountControl = () => {
+    if (user) {
+      return (
+        <Avatar
+          src={user.avatar || null}
+          name={user.nickName}
+          alt={user.nickName}
+          aria-label={user.nickName}
+          variant="filled"
+        />
+      );
+    }
+
+    return (
+      <ActionIcon
+        variant="filled"
+        radius="lg"
+        aria-label="打开登录弹窗"
+        onClick={handleOpenLogin}
+      >
+        <User size={20} />
+      </ActionIcon>
+    );
   };
 
   const handleLoginSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -125,14 +151,7 @@ const Layout = () => {
               </div>
               <Group visibleFrom="xs" gap={14}>
                 {TabList}
-                <ActionIcon
-                  variant="filled"
-                  radius="lg"
-                  aria-label="打开登录弹窗"
-                  onClick={handleOpenLogin}
-                >
-                  <User size={20} />
-                </ActionIcon>
+                {renderAccountControl()}
                 <Switch
                   size="md"
                   onLabel={<Sun size={16} />}
@@ -158,14 +177,7 @@ const Layout = () => {
           <AppShell.Navbar>
             <div className="h-full flex flex-col items-center justify-center gap-5">
               {TabList}
-              <ActionIcon
-                variant="filled"
-                radius="lg"
-                aria-label="打开登录弹窗"
-                onClick={handleOpenLogin}
-              >
-                <User size={20} />
-              </ActionIcon>
+              {renderAccountControl()}
               <Switch
                 size="md"
                 onLabel={<Sun size={16} />}

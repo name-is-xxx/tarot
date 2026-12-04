@@ -2,6 +2,7 @@ declare namespace API {
   type user = {
     userId: string;
     nickName: string;
+    avatar: string | null;
     isActive: boolean;
     roleId: string;
     roleCode: string;
